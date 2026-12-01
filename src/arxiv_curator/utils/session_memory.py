@@ -10,15 +10,18 @@ Adapted from the course's `memory.py` and notebook 3.3, with the problems the le
 Messages are stored whole as JSONB, including the assistant's tool calls and each tool result's call ID, so a
 reloaded conversation is valid input for the model. The tables sit in the Postgres schema named after the Unity
 Catalog schema, next to the synced chunk table. Each call opens its own connection with a fresh credential for
-the workspace client's identity: the developer in dev, the service principal once deployed.
+the workspace client's identity: the developer in dev, the service principal once deployed. Claim, load and
+save each record a span in the turn's trace.
 """
 
 from collections.abc import Callable
 from typing import Any
 
+import mlflow
 import psycopg
 from databricks.sdk import WorkspaceClient
 from loguru import logger
+from mlflow.entities import SpanType
 from psycopg.types.json import Jsonb
 
 from arxiv_curator.config import ProjectConfig
@@ -84,6 +87,7 @@ class SessionMemory:
                 conn.execute(statement)
         logger.info(f'Session tables ready in "{self._schema}"')
 
+    @mlflow.trace(name="memory_claim", span_type=SpanType.GUARDRAIL)
     def claim(self, session_id: str, caller: str) -> None:
         """Create the session for the caller, or check that the caller owns it.
 
@@ -95,6 +99,10 @@ class SessionMemory:
             PermissionError: If another caller owns the session.
 
         """
+        # The span keeps the session ID only: the caller's name is personal data the trace does not need.
+        span = mlflow.get_current_active_span()
+        if span is not None:  # None when tracing is off
+            span.set_inputs({"session_id": session_id})
         with self._connect() as conn:
             conn.execute(
                 f'INSERT INTO "{self._schema}".{SESSIONS_TABLE} (session_id, owner) VALUES (%s, %s) '
@@ -107,6 +115,7 @@ class SessionMemory:
         if owner != caller:
             raise PermissionError(f"Session {session_id} belongs to another caller")
 
+    @mlflow.trace(name="memory_load", span_type=SpanType.MEMORY)
     def load(self, session_id: str) -> list[dict[str, Any]]:
         """Load a session's messages in the order they were said.
 
@@ -126,6 +135,7 @@ class SessionMemory:
             ).fetchall()
         return [row[0] for row in rows]
 
+    @mlflow.trace(name="memory_save", span_type=SpanType.MEMORY)
     def save(self, session_id: str, start_seq: int, messages: list[dict[str, Any]]) -> int:
         """Save a turn's new messages at positions `start_seq`, `start_seq + 1`, and so on.
 

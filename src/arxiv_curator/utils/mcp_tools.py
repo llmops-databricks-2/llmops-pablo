@@ -12,12 +12,14 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+import psycopg
 from databricks.sdk import WorkspaceClient
 from databricks_mcp import DatabricksMCPClient
 from loguru import logger
 
 from arxiv_curator.config import ProjectConfig
-from arxiv_curator.utils.agent_tools import ToolInfo
+from arxiv_curator.utils.agent_functions import TRANSCRIPT_FUNCTION
+from arxiv_curator.utils.agent_tools import ToolInfo, ToolRegistry, build_registry
 
 POLL_SECONDS = 5
 POLL_LIMIT_SECONDS = 60
@@ -245,3 +247,25 @@ def mcp_tools(w: WorkspaceClient, url: str, names: set[str] | None = None) -> li
 
         tools.append(ToolInfo(name=tool.name, spec=spec, exec_fn=exec_fn))
     return tools
+
+
+def build_agent_registry(conn: psycopg.Connection, cfg: ProjectConfig, w: WorkspaceClient) -> ToolRegistry:
+    """Register the agent's v1 tool set: course search, the Genie space and `get_transcript_segment`.
+
+    Args:
+        conn: An open connection to the project's Postgres, for `search_course_content`.
+        cfg: The project configuration for the target environment.
+        w: The workspace client whose identity calls the tools.
+
+    Returns:
+        A registry holding every tool; Genie only when `genie_space_id` is set.
+
+    """
+    registry = build_registry(conn, cfg, w)
+    if cfg.genie_space_id:
+        for tool in mcp_tools(w, genie_mcp_url(w, cfg.genie_space_id)):
+            registry.register(tool)
+    function_name = f"{cfg.catalog}__{cfg.db_schema}__{TRANSCRIPT_FUNCTION}"
+    for tool in mcp_tools(w, functions_mcp_url(w, cfg), names={function_name}):
+        registry.register(tool)
+    return registry

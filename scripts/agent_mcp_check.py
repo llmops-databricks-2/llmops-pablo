@@ -23,6 +23,7 @@ from arxiv_curator.utils.agent_tools import build_registry
 from arxiv_curator.utils.lakebase import connect
 from arxiv_curator.utils.llm import gateway_client
 from arxiv_curator.utils.mcp_tools import functions_mcp_url, genie_mcp_url, mcp_tools
+from arxiv_curator.utils.tracing import use_experiment
 
 GENIE_QUESTION = "How many chat messages were sent per lecture?"
 GENIE_FOLLOW_UP = "Which of those lectures was the longest, in minutes?"
@@ -45,6 +46,7 @@ def main(env: str, config_path: str) -> None:
 
     """
     cfg = load_config(config_path, env)
+    use_experiment(cfg)
     if not cfg.genie_space_id:
         raise RuntimeError(f"No genie_space_id for {env} in {config_path}; deploy the bundle and add it")
     w = WorkspaceClient()

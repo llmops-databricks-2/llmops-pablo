@@ -3,7 +3,8 @@
 Adapted from the course's notebook 3.1, which pairs each tool's OpenAI function spec with the callable that
 runs it. `search_course_content` is the v1 tool set's one custom function (proposal/AGENT_TOOLS.md): it
 embeds the question and runs semantic pgvector search over `lecture_chunks_synced`. The registry turns
-every failure into an error result, so a bad call never crashes the agent loop.
+every failure into an error result, so a bad call never crashes the agent loop. A search records an
+embedding span and a retriever span in the turn's trace.
 """
 
 import json
@@ -11,8 +12,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+import mlflow
 import psycopg
 from databricks.sdk import WorkspaceClient
+from mlflow.entities import SpanType
 
 from arxiv_curator.config import ProjectConfig
 from arxiv_curator.utils.lecture_search import embed_query, semantic_search
@@ -181,12 +184,19 @@ def make_search_course_content(
 
         """
         validate_search_args(query, source, k)
-        vector = embed_query(w, cfg.embedding_endpoint, query)
-        # One transaction per search: it scopes semantic_search's SET LOCAL and rolls back after a failure,
-        # so the shared connection stays usable for the next call.
-        with conn.transaction():
-            rows = semantic_search(conn, cfg, vector, k=k, lecture_id=lecture_id, source=source)
-        return [{**row, "score": round(float(row["score"]), 4)} for row in rows]
+        with mlflow.start_span(name="embed_query", span_type=SpanType.EMBEDDING) as span:
+            span.set_inputs({"endpoint": cfg.embedding_endpoint, "query": query})
+            vector = embed_query(w, cfg.embedding_endpoint, query)
+            span.set_outputs({"dimensions": len(vector)})
+        with mlflow.start_span(name="pgvector_search", span_type=SpanType.RETRIEVER) as span:
+            span.set_inputs({"query": query, "lecture_id": lecture_id, "source": source, "k": k})
+            # One transaction per search: it scopes semantic_search's SET LOCAL and rolls back after a failure,
+            # so the shared connection stays usable for the next call.
+            with conn.transaction():
+                rows = semantic_search(conn, cfg, vector, k=k, lecture_id=lecture_id, source=source)
+            chunks = [{**row, "score": round(float(row["score"]), 4)} for row in rows]
+            span.set_outputs(chunks)
+        return chunks
 
     return search_course_content
 

@@ -20,6 +20,7 @@ from arxiv_curator.utils.agent_loop import run_agent
 from arxiv_curator.utils.agent_tools import build_registry
 from arxiv_curator.utils.lakebase import connect
 from arxiv_curator.utils.llm import gateway_client
+from arxiv_curator.utils.tracing import use_experiment
 
 # Direct calls: the arguments the model would send, as JSON. The last one asks about something the lectures
 # never cover, to record how low its best score is.
@@ -59,6 +60,7 @@ def main(env: str, config_path: str) -> None:
 
     """
     cfg = load_config(config_path, env)
+    use_experiment(cfg)
     w = WorkspaceClient()
     with connect(cfg, w) as conn:
         registry = build_registry(conn, cfg, w)

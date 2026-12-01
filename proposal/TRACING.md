@@ -18,6 +18,28 @@ MLflow writes spans, logs, metrics and annotations to four `llmops_otel_*` table
 the views `llmops_trace_unified` and `llmops_trace_metadata`. The script stops if an experiment already
 stores its traces elsewhere: existing traces are never moved.
 
+## What a request trace shows
+
+Each agent turn is one trace (`arxiv_curator.utils.agent_loop`, helpers in `arxiv_curator.utils.tracing`):
+
+```
+lecture_assistant_turn [AGENT]       question in, answer out
+├─ memory_claim [GUARDRAIL]          session ID only, never the caller
+├─ memory_load [MEMORY]
+├─ agent_loop [CHAIN]
+│  ├─ call_llm [CHAT_MODEL]          messages, reply, tool calls, token usage
+│  ├─ <tool> [TOOL]                  arguments and result; ERROR status on an error result
+│  │  ├─ embed_query [EMBEDDING]     search_course_content only
+│  │  └─ pgvector_search [RETRIEVER] chunks with scores
+│  └─ call_llm [CHAT_MODEL] ...
+└─ memory_save [MEMORY]
+```
+
+Each trace carries the session ID as `mlflow.trace.session`, a client request ID (`req-<uuid>`), and
+the tags `git_sha` (`-dirty` for uncommitted changes) and `model_version`, overridable through `GIT_SHA`
+and `MODEL_VERSION`. `scripts/agent_trace_check.py` traces two turns of one session and finds both with one
+filter; [traces/request_trace.json](traces/request_trace.json) outlines a dev request without its content.
+
 ## What a trace holds
 
 A trace holds the lecturer's question, the agent's answer, and every tool result: course text, Genie rows and

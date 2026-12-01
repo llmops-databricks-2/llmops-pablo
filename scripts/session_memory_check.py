@@ -25,6 +25,7 @@ from arxiv_curator.utils.lakebase import connect
 from arxiv_curator.utils.llm import gateway_client
 from arxiv_curator.utils.mcp_tools import functions_mcp_url, genie_mcp_url, mcp_tools
 from arxiv_curator.utils.session_memory import MESSAGES_TABLE, SESSIONS_TABLE, SessionMemory
+from arxiv_curator.utils.tracing import use_experiment
 
 QUESTION = "What did the course say about how to split documents into chunks for retrieval?"
 FOLLOW_UP = "Which lecture and slide page was that on? Answer in one sentence."
@@ -74,6 +75,7 @@ def main(env: str, config_path: str) -> None:
 
     """
     cfg = load_config(config_path, env)
+    use_experiment(cfg)
     w = WorkspaceClient()
     caller = w.current_user.me().user_name
     memory = SessionMemory(cfg, w)
