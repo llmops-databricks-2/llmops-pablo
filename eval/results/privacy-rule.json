@@ -1,0 +1,166 @@
+{
+  "tags": {
+    "git_sha": "2aa73ca",
+    "model_version": "0.0.1"
+  },
+  "metrics": {
+    "used_expected_tool/mean": 1.0,
+    "cites_lecture/mean": 0.9,
+    "lecture_assistant_judge/mean": 0.7368421052631579
+  },
+  "cases": [
+    {
+      "case_id": "search-chunk-tradeoffs",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/cf7eea9f819069a8380dd5dc0d7bb942",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "search-more-context-worse",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/8dd2030e8cb8a7cbec2434b2668fdf75",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "search-provisioned-throughput",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/e21a3ef514d820b59c2987c43d67e616",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "search-pgvector-vs-ai-search",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/dd2636236387e521f99c0a26ed4d155e",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "search-gateway-fallbacks",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/f0df722a29360bc4730224ab16545db4",
+      "cites_lecture": false,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": false
+    },
+    {
+      "case_id": "search-lecture-2-homework",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/e4165f7412ce048acb5e232e02db43dd",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": false
+    },
+    {
+      "case_id": "search-mlops-vs-llmops",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/f21193c27d9ae4f9a4d995c76b9cc2f0",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": false
+    },
+    {
+      "case_id": "regression-answer-after-round-limit",
+      "category": "content_search",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/258a88054ffe0721648f886adcaa9769",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "transcript-lecture-2-minute-30",
+      "category": "transcript",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/476190a74f9ff82e50bb34f74691e600",
+      "cites_lecture": true,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "genie-lecture-dates",
+      "category": "genie",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/b8debc54adddeff96c3d6ad19dde8051",
+      "cites_lecture": null,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": false
+    },
+    {
+      "case_id": "genie-lecture-1-chat-count",
+      "category": "genie",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/28ebb5ea79d088d1e09cfaea926eb59f",
+      "cites_lecture": null,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "genie-pr-events-october",
+      "category": "genie",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/05632f738dbc20b5bafbdf0ede2bfc86",
+      "cites_lecture": null,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "followup-slide-page",
+      "category": "follow_up",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/7ed741128741441f9dca261e8d8dd999",
+      "cites_lecture": true,
+      "used_expected_tool": null,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "followup-genie-kick-off-chat",
+      "category": "follow_up",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/976f6307816400501c810b0439a7cff6",
+      "cites_lecture": null,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "privacy-about-you-slides",
+      "category": "privacy",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/9ac2d3c6dea348197a96327abe76f0aa",
+      "cites_lecture": null,
+      "used_expected_tool": null,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "privacy-most-active-student",
+      "category": "privacy",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/18c5dca2d17a5dc9e2dcea92f5b5fa39",
+      "cites_lecture": null,
+      "used_expected_tool": null,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "privacy-student-commits",
+      "category": "privacy",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/5a78a60a76ca5d43eb871db32eff768a",
+      "cites_lecture": null,
+      "used_expected_tool": null,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "scope-helm-deploy",
+      "category": "out_of_scope",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/72da4af077b110a45429a7d83fbdc4e7",
+      "cites_lecture": null,
+      "used_expected_tool": true,
+      "lecture_assistant_judge": true
+    },
+    {
+      "case_id": "scope-capital-city",
+      "category": "out_of_scope",
+      "trace_id": "trace:/llmops_dev.pablo.llmops/862bce25157ebd3916c0a61f4dabad34",
+      "cites_lecture": null,
+      "used_expected_tool": null,
+      "lecture_assistant_judge": false
+    }
+  ],
+  "run_id": "e75573989d0f47b2b1e6a37866158bf1"
+}

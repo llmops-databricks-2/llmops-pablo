@@ -1,0 +1,125 @@
+{
+  "trace_id": "trace:/llmops_dev.pablo.llmops/e4e5e5190be8dbc9ce750ec0ef9c3eea",
+  "state": "OK",
+  "duration_ms": 38435,
+  "client_request_id": "req-239b6549852d4c0eafc98d3b6a3f6e7f",
+  "session": "check-4e2040a7-d8ab-41be-8d08-b72166b1b7a1",
+  "tags": {
+    "git_sha": "4360145-dirty",
+    "model_version": "0.0.1"
+  },
+  "spans": [
+    {
+      "name": "lecture_assistant_turn",
+      "type": "AGENT",
+      "parent": null,
+      "status": "OK",
+      "duration_ms": 38436
+    },
+    {
+      "name": "memory_claim",
+      "type": "GUARDRAIL",
+      "parent": "lecture_assistant_turn",
+      "status": "OK",
+      "duration_ms": 1601
+    },
+    {
+      "name": "memory_load",
+      "type": "MEMORY",
+      "parent": "lecture_assistant_turn",
+      "status": "OK",
+      "duration_ms": 1454
+    },
+    {
+      "name": "agent_loop",
+      "type": "CHAIN",
+      "parent": "lecture_assistant_turn",
+      "status": "OK",
+      "duration_ms": 33107
+    },
+    {
+      "name": "call_llm",
+      "type": "CHAT_MODEL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 2954
+    },
+    {
+      "name": "search_course_content",
+      "type": "TOOL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 1517
+    },
+    {
+      "name": "embed_query",
+      "type": "EMBEDDING",
+      "parent": "search_course_content",
+      "status": "OK",
+      "duration_ms": 965
+    },
+    {
+      "name": "pgvector_search",
+      "type": "RETRIEVER",
+      "parent": "search_course_content",
+      "status": "OK",
+      "duration_ms": 551
+    },
+    {
+      "name": "call_llm",
+      "type": "CHAT_MODEL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 1417
+    },
+    {
+      "name": "llmops_dev__pablo__get_transcript_segment",
+      "type": "TOOL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 21021
+    },
+    {
+      "name": "call_llm",
+      "type": "CHAT_MODEL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 1607
+    },
+    {
+      "name": "search_course_content",
+      "type": "TOOL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 1276
+    },
+    {
+      "name": "embed_query",
+      "type": "EMBEDDING",
+      "parent": "search_course_content",
+      "status": "OK",
+      "duration_ms": 859
+    },
+    {
+      "name": "pgvector_search",
+      "type": "RETRIEVER",
+      "parent": "search_course_content",
+      "status": "OK",
+      "duration_ms": 415
+    },
+    {
+      "name": "call_llm",
+      "type": "CHAT_MODEL",
+      "parent": "agent_loop",
+      "status": "OK",
+      "duration_ms": 3263
+    },
+    {
+      "name": "memory_save",
+      "type": "MEMORY",
+      "parent": "lecture_assistant_turn",
+      "status": "OK",
+      "duration_ms": 2245
+    }
+  ]
+}
