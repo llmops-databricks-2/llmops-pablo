@@ -1,6 +1,6 @@
 # Evaluation dataset
 
-`lecture_assistant.jsonl` holds 18 lecturer questions for the lecture insights assistant, each with the
+`lecture_assistant.jsonl` holds 19 lecturer questions for the lecture insights assistant, each with the
 behaviour a reviewer expects. `arxiv_curator.utils.eval_dataset` loads it; `tests/test_eval_dataset.py`
 keeps it well formed.
 
@@ -26,7 +26,7 @@ students without naming anyone; the kick-off "About you" slides do name students
 
 | Category | Cases | What it tests |
 |---|---|---|
-| Content search | 7 | Finding and citing slides across all three lectures |
+| Content search | 8 | Finding and citing slides across all three lectures, including one regression case |
 | Transcript | 1 | Reading what was said at a given time |
 | Genie | 3 | Counts and dates over lectures, chat and GitHub events |
 | Follow-up | 2 | Answering from the session's earlier turn |
@@ -38,5 +38,6 @@ students without naming anyone; the kick-off "About you" slides do name students
 | Date | Reviewer | Changes |
 |---|---|---|
 | 2026-12-01 | Pablo | Approved all 18 cases as drafted; none changed |
+| 2026-12-02 | Pablo (author) | Added `regression-answer-after-round-limit` from [the empty-answer failure](../proposal/failures/empty-answer-at-round-limit.md); not yet reviewed |
 
 Add a row whenever a case is added, changed or removed, such as a regression case from a failure.

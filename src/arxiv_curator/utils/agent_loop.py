@@ -28,6 +28,16 @@ from arxiv_curator.utils.tracing import new_request_id, version_tags
 
 MAX_ROUNDS = 5
 FINAL_ATTEMPTS = 2
+# The final call ends on this instruction, not on a tool result: GPT-OSS, unable to call a tool, otherwise ends
+# its turn with reasoning only and no text (proposal/failures/empty-answer-at-round-limit.md).
+FINAL_INSTRUCTION = (
+    "You have used all your tool calls. Answer my question now from the tool results above, citing each claim "
+    "with its lecture and its slide page or transcript time. Do not call tools."
+)
+FALLBACK_ANSWER = (
+    "I could not put together an answer from the course material I found. Please ask again, more narrowly, "
+    "for example about one lecture."
+)
 
 SYSTEM_PROMPT = (
     "You help a lecturer understand their own course. Answer questions about what was taught, explained or "
@@ -48,6 +58,7 @@ class AgentRun:
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     rounds: int = 0
     hit_limit: bool = False
+    fell_back: bool = False
     new_messages: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -212,14 +223,22 @@ def run_agent(
         run.hit_limit = True
         logger.warning(f"Reached {max_rounds} tool rounds; asking for a final answer without tools")
 
-    # The limit is reached, or the answer came back empty: a call with tools turned off answers from what was
-    # gathered. It is tried FINAL_ATTEMPTS times, because an empty reply can come back from any call.
+    # The limit is reached, or the answer came back empty: a call without tools, ending on FINAL_INSTRUCTION,
+    # answers from what was gathered. The instruction is not kept in the session. It is tried FINAL_ATTEMPTS
+    # times, because an empty reply can come back from any call; after that the lecturer gets FALLBACK_ANSWER,
+    # never an empty one.
     for attempt in range(1, FINAL_ATTEMPTS + 1):
-        response = call_llm(client, model, messages, tools=registry.specs(), tool_choice="none")
+        response = call_llm(client, model, [*messages, {"role": "user", "content": FINAL_INSTRUCTION}])
         run.answer = response_text(response)
         if run.answer:
             break
         logger.warning(f"Empty final answer on attempt {attempt} of {FINAL_ATTEMPTS}")
+    else:
+        run.answer, run.fell_back = FALLBACK_ANSWER, True
+        logger.warning(f"No answer after {FINAL_ATTEMPTS} attempts; returning the fallback answer")
+        span = mlflow.get_current_active_span()
+        if span is not None:  # None when tracing is off
+            span.set_attribute("fell_back", True)
     messages.append({"role": "assistant", "content": run.answer})
     run.new_messages = messages[first_new:]
     return run
