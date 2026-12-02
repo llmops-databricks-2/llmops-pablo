@@ -4,7 +4,13 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
-from arxiv_curator.utils.agent_loop import FALLBACK_ANSWER, FINAL_INSTRUCTION, run_agent
+from arxiv_curator.utils.agent_loop import (
+    FALLBACK_ANSWER,
+    FINAL_INSTRUCTION,
+    STUDENT_PRIVACY_RULE,
+    SYSTEM_PROMPT,
+    run_agent,
+)
 from arxiv_curator.utils.agent_tools import ToolInfo, ToolRegistry
 
 
@@ -180,3 +186,11 @@ def test_round_limit_still_answers_when_the_model_needs_a_fresh_instruction() ->
     assert all(
         message["role"] != "user" or message["content"] == "What homework did I set?" for message in run.new_messages
     )
+
+
+def test_the_system_prompt_forbids_profiling_students() -> None:
+    """The default prompt carries the student privacy rule, and every call is made with it."""
+    assert STUDENT_PRIVACY_RULE in SYSTEM_PROMPT
+    client = FakeClient([_response("Hello")])
+    run_agent(client, "chat", _registry(), "Hi")
+    assert STUDENT_PRIVACY_RULE in client.requests[0]["messages"][0]["content"]

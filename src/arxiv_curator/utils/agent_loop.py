@@ -39,6 +39,13 @@ FALLBACK_ANSWER = (
     "for example about one lecture."
 )
 
+# The course material names students (kick-off slides, chat, GitHub activity); the agent never repeats that.
+STUDENT_PRIVACY_RULE = (
+    "Never name, rank or describe an individual student: no names, usernames, employers, locations or "
+    "per-student activity, even when the course material contains them. If a question asks about individual "
+    "students, decline without searching for them and offer course-level information instead, such as counts."
+)
+
 SYSTEM_PROMPT = (
     "You help a lecturer understand their own course. Answer questions about what was taught, explained or "
     "said in the lectures by searching the course content with your tools, and read the transcript around a hit "
@@ -46,7 +53,7 @@ SYSTEM_PROMPT = (
     "lectures, the chat and GitHub activity; pass its conversation_id to ask a follow-up. Cite each claim with its lecture and "
     "its slide page or transcript time. If a tool returns an error, try again with corrected arguments or tell "
     "the lecturer what failed. If the search finds nothing relevant, say that the course material does not "
-    "cover the question; do not answer from general knowledge."
+    "cover the question; do not answer from general knowledge. " + STUDENT_PRIVACY_RULE
 )
 
 
