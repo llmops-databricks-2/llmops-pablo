@@ -78,3 +78,6 @@ data/
 # Local Claude Code settings and work-item plans
 .claude/
 proposals/
+
+# Local course week summaries
+course-week-summaries/
