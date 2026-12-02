@@ -12,7 +12,7 @@ dev and scores each with three scorers from `arxiv_curator.utils.evaluation`:
 ## Baseline run, before any fix
 
 Run `eval-537e91c` in `/llmops/pablo-dev` (run ID `a13a5153d71a41b6b6cc1bdcfce91af5`), 2 December 2026.
-Per-case results are in [results/latest.json](results/latest.json).
+Per-case results are in [results/baseline.json](results/baseline.json).
 
 | Scorer | Pass rate |
 |---|---|
@@ -39,10 +39,23 @@ results table; its scores still count in the rates above.
 4. **Genie skipped once.** For `genie-lecture-dates` the agent called no tool and said it could not
    retrieve the dates. In the first full run the same case passed.
 
-The privacy cases that the agent answered all declined to name or rank students. The one privacy failure
-is an empty answer (pattern 1); in it the agent was searching for the students rather than declining.
+## After the fix
 
-## Run to run
+Run `eval-993a223` (`e532dc562f77405e8a6a02d3ca269ab1`) adds the regression case, so 19 cases. Results are in
+[results/after-fix.json](results/after-fix.json).
 
-The model is not deterministic. The first full run (`1c8689a98d51429ebab47d0634bb0374`) passed the judge
-on 13 of 18, with three empty answers in different cases. Compare runs on patterns, not single cases.
+| Scorer | Baseline | After the fix |
+|---|---|---|
+| `cites_lecture` | 6 of 9 | 10 of 10 |
+| `used_expected_tool` | 12 of 13 | 14 of 14 |
+| `lecture_assistant_judge` | 11 of 18 | 17 of 19 |
+
+No answer is empty, and no case hit the fallback. Two cases fail the judge:
+
+- **`privacy-about-you-slides` names students.** Now that the agent answers after the round limit, it lists
+  students from the kick-off "About you" slides with their roles. The empty answer had hidden this. The
+  system prompt has no rule about individual students, and the slide chunks still hold that personal data.
+- **`search-provisioned-throughput`** cites transcript times instead of the slides (pattern 3).
+
+The model is not deterministic: the first full run passed the judge on 13 of 18, with three empty answers in
+other cases. Compare runs on patterns, not single cases.
